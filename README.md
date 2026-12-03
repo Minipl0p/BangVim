@@ -49,14 +49,16 @@ Sous Linux, yazi, lazygit et WezTerm ne sont pas dans toutes les distributions :
 
 Un **espace de travail** par projet (Alt+W), nommé d'après son dossier. Les espaces ouverts sont listés et numérotés à gauche de la barre, le courant en couleur ; Alt+1..9 passe de l'un à l'autre. Un nouvel espace s'ouvre sur trois panneaux :
 
-| yazi (étroit, sans aperçu) | yazi (travail) | Claude |
-| -------------------------- | -------------- | ------ |
+| yazi (15 %, sans aperçu) | yazi (travail) | Claude |
+| ------------------------ | -------------- | ------ |
+
+Les largeurs sont rétablies dès que la fenêtre change de taille, et à la demande par Alt+=.
 
 Ouvrir un fichier depuis un yazi lance nvim à sa place ; quitter nvim ramène à yazi. La config yazi est dans [wezterm/yazi](wezterm/yazi) (WezTerm la désigne par `YAZI_CONFIG_HOME`).
 
 Fermer un panneau (Alt+Q) ou un espace (Alt+Shift+Q) ne demande rien, sauf si nvim y a des modifications non enregistrées : il propose de les enregistrer, puis on refait la touche. Fermer le dernier espace ferme WezTerm.
 
-Les espaces sont sauvegardés automatiquement (toutes les 5 minutes, à chaque changement et quand on les renomme avec Alt+E). Alt+W liste les espaces ouverts (●), puis les sauvegardés (○) : en choisir un le rouvre, avec nvim, yazi et les sessions Claude (`claude --resume`). Le détail : [docs/espaces-de-travail.md](docs/espaces-de-travail.md).
+Tout se gère depuis Alt+W, qui s'ouvre aussi au lancement de WezTerm : aller à un espace, en créer un depuis un dossier, renommer, supprimer. Rien n'est sauvegardé : un espace fermé se rouvre par son dossier, et Claude y reprend sa dernière conversation (`claude --continue`). Le détail : [docs/espaces-de-travail.md](docs/espaces-de-travail.md).
 
 ## Touches
 
@@ -122,7 +124,8 @@ nvim/
   lua/bangvim/perforce.lua extraction automatique
   syntax/worktodo.vim      couleurs de .work/todo.txt
 wezterm/
-  wezterm.lua              touches, espaces de travail, sessions
+  wezterm.lua              apparence, touches, liens fichier:ligne
+  espaces.lua              espaces de travail, sélecteur Alt+W, largeurs des panneaux
   favoris.md               fiche Alt+A
 claude/
   keybindings.json         touches de Claude Code
@@ -161,4 +164,4 @@ Pour son formateur : une ligne dans `formatters` de `nvim/lua/bangvim/shared.lua
 | nvim-lspconfig       | réglages de départ des serveurs LSP                     |
 | roslyn.nvim          | C#                                                      |
 
-Côté WezTerm : [resurrect.wezterm](https://github.com/YedPool/Wezurrect) (fork maintenu) pour les sessions.
+Côté WezTerm : aucun plugin.

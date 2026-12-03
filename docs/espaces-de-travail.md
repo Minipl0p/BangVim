@@ -1,70 +1,65 @@
 # Les espaces de travail
 
-Un espace de travail = un projet. Chaque espace a ses panneaux (yazi | yazi | Claude), et WezTerm n'affiche que l'espace courant. Les autres continuent de tourner en arrière-plan.
+Un espace de travail = un projet. Chaque espace a ses panneaux (yazi | yazi | Claude), et WezTerm n'affiche que l'espace courant. Les autres continuent de tourner en arrière-plan. Tout se gère depuis **Alt+W**. Le code : `wezterm/espaces.lua`.
 
 ## Le vocabulaire
 
-| Mot               | Ce que c'est                                              |
-| ----------------- | --------------------------------------------------------- |
-| Espace de travail | un projet : ses panneaux, ses programmes, son nom         |
+| Mot               | Ce que c'est                                                |
+| ----------------- | ----------------------------------------------------------- |
+| Espace de travail | un projet : ses panneaux, ses programmes, son nom           |
 | Onglet (Alt+O)    | une page de plus **dans** l'espace courant ; rarement utile |
-| Panneau           | un morceau d'écran : yazi, nvim, Claude                   |
-| `default`         | l'espace vide du démarrage de WezTerm ; pas un projet     |
+| Panneau           | un morceau d'écran : yazi, nvim, Claude                     |
 
-## Ouvrir un projet
+## Au lancement
 
-1. **Alt+W** : le sélecteur s'ouvre ; tape quelques lettres pour filtrer, Ctrl+J / Ctrl+K pour descendre / monter.
-2. Choisis le dossier du projet (les lignes sans ● ni ○ : les dossiers que zoxide connaît).
-3. Un espace nommé comme le dossier s'ouvre : yazi étroit sans aperçu | yazi | Claude.
+Le sélecteur Alt+W s'ouvre tout seul. Échap le ferme et laisse un simple shell, qui disparaît dès qu'on va dans un espace.
+
+## Le sélecteur Alt+W
+
+Taper quelques lettres filtre la liste ; Ctrl+J / Ctrl+K pour descendre / monter.
+
+| Ligne                  | La choisir…                                                       |
+| ---------------------- | ----------------------------------------------------------------- |
+| ✎ Renommer un espace…  | choisir l'espace, taper le nouveau nom, Entrée                    |
+| ✗ Supprimer un espace… | choisir l'espace : il est fermé                                   |
+| ● 1 nom                | aller à cet espace                                                |
+| un dossier             | créer un espace nommé comme le dossier (ou y aller s'il existe) |
+
+Taper `ren` ou `sup` fait remonter les deux actions.
 
 Un dossier absent de la liste : va d'abord dedans une fois dans un shell (`cd`), zoxide le retiendra.
 
-## Lire la barre du haut
+## La disposition
 
-Les espaces ouverts sont à gauche, numérotés : `1 BangVim  2 ClaudeGame`. Le courant est en violet.
+```
+| yazi 15 %, sans aperçu | yazi (travail) | Claude |
+```
+
+- Milieu et Claude ont la même largeur.
+- Les largeurs sont rétablies dès que la fenêtre change de taille (agrandir, plein écran, autre écran, taille de police).
+- Après avoir déplacé une séparation à la main (Alt+Shift+H/L), **Alt+=** rétablit les largeurs.
+- Un onglet où l'on a ajouté des colonnes (Alt+S) n'est plus recalé.
+- Claude reprend la dernière conversation du dossier (`claude --continue`), ou en commence une s'il n'y en a pas.
 
 ## Passer d'un espace à l'autre
 
-- **Alt+1..9** : l'espace qui porte ce numéro dans la barre.
-- **Alt+W** puis un nom marqué **●** : pareil, en cherchant par le nom.
-
-Les numéros suivent l'ordre alphabétique : ouvrir ou fermer un espace peut les décaler.
+- **Alt+1..9** : l'espace qui porte ce numéro dans la barre du haut (le courant est en violet).
+- Les numéros suivent l'ordre d'ouverture : ouvrir un espace ne décale pas les autres ; en fermer un décale seulement ceux qui le suivent.
 
 ## Renommer
 
-**Alt+E**, tape le nouveau nom, Entrée. L'espace est sauvegardé tout de suite sous ce nom, et l'ancienne sauvegarde est supprimée.
+Alt+W, **✎ Renommer un espace…**, choisir l'espace, taper le nom, Entrée. Échap annule à chaque étape. Un nom déjà pris est refusé (une notification le dit).
 
-## Fermer
+## Fermer et supprimer
 
 - **Alt+Q** : ferme le panneau courant.
-- **Alt+Shift+Q** : ferme l'espace courant et passe à un autre. Fermer le dernier ferme WezTerm.
-- Si nvim a des modifications non enregistrées, il le demande d'abord ; répondre, puis refaire la touche.
+- **Alt+Shift+Q** : ferme l'espace courant et passe au précédent dans la barre. Fermer le dernier ferme WezTerm.
+- Alt+W, **✗ Supprimer un espace…** : pareil pour n'importe quel espace.
+- Si nvim a des modifications non enregistrées, il le demande d'abord ; répondre, puis refaire la commande.
 
-Fermer un espace ne supprime pas sa sauvegarde : il se rouvre plus tard.
-
-## Sauvegarde et reprise
-
-- La sauvegarde est automatique : toutes les 5 minutes, à chaque panneau ouvert ou fermé, et à chaque Alt+E. Seul l'espace **courant** est sauvegardé à ce moment-là : avant de fermer WezTerm, passer une seconde sur chaque espace modifié.
-- Au lancement de WezTerm, rien ne se rouvre tout seul : on arrive sur `default`.
-- **Alt+W** : les espaces sauvegardés mais fermés sont marqués **○**. En choisir un le rouvre avec sa disposition, et relance yazi, nvim et la conversation Claude (`claude --resume`) quelques secondes après.
-- Une session Claude déjà ouverte ailleurs n'est pas reprise une deuxième fois : son panneau reste un simple shell.
-
-## Les symboles d'Alt+W
-
-| Symbole | Sens              | Le choisir…            |
-| ------- | ----------------- | ---------------------- |
-| ●       | ouvert            | y aller                |
-| ○       | sauvegardé, fermé | le rouvrir             |
-| (rien)  | dossier zoxide    | créer un nouvel espace |
-
-## Supprimer un espace
-
-**Alt+D**, puis choisis l'espace (● ouvert, ○ sauvegardé). Il est fermé s'il est ouvert (nvim propose d'abord d'enregistrer, comme pour Alt+Shift+Q), puis sa sauvegarde est effacée : il disparaît d'Alt+W.
-
-Les sauvegardes sont dans `~/.local/share/wezterm/resurrect/workspace/`, un fichier `<nom>.json` par espace.
+Rien n'est sauvegardé : un espace fermé (ou WezTerm fermé) se rouvre par son dossier dans Alt+W.
 
 ## Pièges
 
-- Ouvrir deux fois le même projet par son dossier ne crée pas de doublon : on retombe sur l'espace ouvert.
-- Un espace rouvert garde les largeurs de panneaux sauvegardées ; ajuster avec Alt+Shift+H/L, c'est sauvegardé ensuite.
 - Alt+1..9 change d'espace, pas d'onglet.
+- Pendant qu'on recale les largeurs, le focus passe une fraction de seconde sur les panneaux concernés.

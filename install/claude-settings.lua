@@ -1,6 +1,6 @@
 -- Ajoute à ~/.claude/settings.json ce dont BangVim a besoin, sans toucher au reste :
---   hooks avant/après modification (surlignage, formatage), hooks de resurrect
---   (reprise des sessions Claude par WezTerm), EDITOR (Ctrl+G : nvim dans un panneau WezTerm).
+--   hooks avant/après modification (surlignage, formatage), EDITOR (Ctrl+G : nvim dans
+--   un panneau WezTerm). Retire les hooks de resurrect posés par les anciennes versions.
 -- Lancé par les scripts d'installation : nvim -l claude-settings.lua <dossier du dépôt>
 -- Idempotent ; la version d'origine est gardée dans settings.json.bak.
 local repo = vim.fs.normalize(assert(arg[1], "dossier du dépôt manquant"))
@@ -18,31 +18,40 @@ if f then
 end
 
 local hook = 'nvim -l "' .. repo .. '/claude/hook.lua" '
--- Même commande que le plugin resurrect.wezterm : il la reconnaît et n'en ajoute pas d'autre.
-local sessions = vim.fs.normalize(vim.fs.joinpath(vim.fn.expand("~"), ".claude", "pane-sessions"))
-vim.fn.mkdir(sessions, "p")
-local resurrect = "bash -c '"
-	.. 'pane_id="${WEZTERM_PANE:-unknown}"; '
-	.. 'if [[ "$pane_id" =~ ^[0-9]+$ ]]; then '
-	.. 'cat > "' .. sessions .. '/${pane_id}.json"; '
-	.. "else echo \"resurrect: invalid WEZTERM_PANE: $pane_id\" >&2; cat > /dev/null; fi'"
 
 local wanted = {
 	PreToolUse = { matcher = "Write|Edit|MultiEdit", command = hook .. "avant" },
 	PostToolUse = { matcher = "Write|Edit|MultiEdit", command = hook .. "apres" },
-	SessionStart = { matcher = "", command = resurrect },
-	Stop = { matcher = "", command = resurrect },
 }
 
 settings.hooks = settings.hooks or {}
+
+-- Anciennes versions : hooks du plugin resurrect (reconnus par le dossier pane-sessions), retirés.
+for event, list in pairs(settings.hooks) do
+	local kept = {}
+	for _, entry in ipairs(list) do
+		local hooks = {}
+		for _, h in ipairs(entry.hooks or {}) do
+			if not (h.command or ""):find("pane-sessions", 1, true) then
+				table.insert(hooks, h)
+			end
+		end
+		if #hooks > 0 or not entry.hooks then
+			entry.hooks = entry.hooks and hooks
+			table.insert(kept, entry)
+		end
+	end
+	settings.hooks[event] = #kept > 0 and kept or nil
+end
+
 for event, w in pairs(wanted) do
 	local list = settings.hooks[event] or {}
 	settings.hooks[event] = list
 	local present = false
 	for _, entry in ipairs(list) do
 		for _, h in ipairs(entry.hooks or {}) do
-			-- reconnu par son script (hook.lua) ou par le dossier pane-sessions
-			if h.command == w.command or (h.command or ""):find(w.command:match("hook%.lua") and "claude/hook.lua" or "pane-sessions", 1, true) then
+			-- reconnu par son script (hook.lua)
+			if h.command == w.command or (h.command or ""):find("claude/hook.lua", 1, true) then
 				h.command = w.command
 				present = true
 			end

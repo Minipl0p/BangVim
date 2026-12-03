@@ -11,10 +11,9 @@ Alt+U / Alt+N remonter / descendre d'une demi-page
 Alt+X         mode copie (vim, Échap)
 Alt+O         nouvel onglet
 Alt+1..9      aller à l'espace n (numéros de la barre)
-Alt+W         espaces : ouverts ●, sauvegardés ○, dossiers
-Alt+E         renommer l'espace
+Alt+W         espaces : renommer, supprimer, ouverts ●, dossiers
 Alt+Shift+Q   fermer l'espace (le dernier ferme WezTerm)
-Alt+D         supprimer un espace (fermé + sauvegarde effacée)
+Alt+=         rétablir les largeurs yazi | yazi | Claude
 Alt+A         cette fiche
 Alt+glisser   déplacer la fenêtre
 Ctrl+clic     ouvrir fichier:ligne dans le panneau du milieu
