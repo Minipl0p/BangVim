@@ -18,7 +18,7 @@ Config Neovim + WezTerm + Claude Code, pensée pour un travail où Claude écrit
 **Windows** (PowerShell, depuis la racine du dépôt) :
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File install\windows.ps1
+pwsh -ExecutionPolicy Bypass -File install\windows.ps1
 ```
 
 **Linux** :

@@ -1,4 +1,5 @@
-# Installation BangVim sous Windows : powershell -ExecutionPolicy Bypass -File install\windows.ps1
+# Installation BangVim sous Windows : pwsh -ExecutionPolicy Bypass -File install\windows.ps1
+# (PowerShell 7 : Windows PowerShell 5 lit mal l'UTF-8 et a un autre profil)
 # Installe les outils, sauvegarde l'ancienne config, crée les liens, règle Claude Code.
 # On peut le relancer sans risque.
 $ErrorActionPreference = "Stop"
@@ -12,6 +13,8 @@ $packages = @(
     "sxyazi.yazi", "JesseDuffield.lazygit", "DEVCOM.JetBrainsMonoNerdFont"
 )
 foreach ($id in $packages) {
+    # Node.js installé autrement (nvm…) : winget ne le voit pas, on ne double pas.
+    if ($id -eq "OpenJS.NodeJS.LTS" -and (Get-Command node -ErrorAction SilentlyContinue)) { continue }
     winget list --id $id -e --accept-source-agreements *> $null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Installation de $id"
@@ -57,11 +60,12 @@ if (Test-Path "$HOME\.wezterm.lua") {
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 nvim -l "$repo\install\claude-settings.lua" "$repo"
 
-# 4. zoxide dans PowerShell (le sélecteur Alt+W s'en sert) -----------------------
-if (-not (Test-Path $PROFILE) -or -not (Select-String -Path $PROFILE -Pattern "zoxide init" -Quiet)) {
-    New-Item -ItemType File -Force $PROFILE | Out-Null
-    Add-Content $PROFILE "`n# zoxide`nInvoke-Expression (& { (zoxide init powershell | Out-String) })"
-    Write-Host "zoxide ajouté à $PROFILE"
+# 4. zoxide dans PowerShell 7 (le sélecteur Alt+W s'en sert) ---------------------
+$pwshProfile = "$([Environment]::GetFolderPath('MyDocuments'))\PowerShell\Microsoft.PowerShell_profile.ps1"
+if (-not (Test-Path $pwshProfile) -or -not (Select-String -Path $pwshProfile -Pattern "zoxide init" -Quiet)) {
+    New-Item -ItemType File -Force $pwshProfile | Out-Null
+    Add-Content $pwshProfile "`n# zoxide`nInvoke-Expression (& { (zoxide init powershell | Out-String) })"
+    Write-Host "zoxide ajouté à $pwshProfile"
 }
 
 Write-Host "`nTerminé. Lance WezTerm puis nvim : les plugins et outils s'installent au premier lancement (relance nvim une fois)."
