@@ -1,1 +1,0 @@
-Place ici les captures d'écran référencées dans le README (vue-ensemble.png, arbre.png, recherche.png, parametres.png, claude.png, markdown.png, debug.png…).
