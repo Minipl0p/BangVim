@@ -1,0 +1,4 @@
+# yazi dans WezTerm (YAZI_CONFIG_HOME pointe ici). Le reste : réglages par défaut.
+[opener]
+# Entrée sur un fichier texte : nvim à la place de yazi (par défaut sous Windows : VS Code).
+edit = [{ run = "nvim %s", block = true, desc = "nvim" }]

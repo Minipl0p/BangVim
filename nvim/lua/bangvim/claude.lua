@@ -71,6 +71,7 @@ function M.ask()
 	local id = uuid()
 	local term = Snacks.terminal.open({ "claude", "--model", "haiku", "--session-id", id }, {
 		win = { position = "float", width = 0.8, height = 0.8, border = "rounded", title = " Question " },
+		auto_close = false, -- sinon un arrêt par Ctrl+Q (code ≠ 0) affiche une erreur et laisse la fenêtre
 	})
 	local buf = term.buf
 	-- shortcut: attente fixe le temps que Claude démarre ; à remplacer par un vrai signal si 2 s ne suffisent pas.
@@ -91,6 +92,9 @@ function M.ask()
 			for _, f in ipairs(vim.fn.glob(projects .. "/*/" .. id .. ".jsonl", false, true)) do
 				os.remove(f)
 			end
+			vim.schedule(function()
+				term:close()
+			end)
 		end,
 	})
 end

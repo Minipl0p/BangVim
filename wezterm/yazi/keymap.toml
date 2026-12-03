@@ -1,0 +1,6 @@
+# ; : un shell à la place de yazi (exit pour revenir). : garde son rôle par défaut.
+# pwsh sous Windows ; ailleurs, s'il manque, le shell de l'utilisateur.
+[mgr]
+prepend_keymap = [
+	{ on = ";", run = 'shell --block "pwsh -NoLogo || $SHELL"', desc = "Shell à la place de yazi" },
+]

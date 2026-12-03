@@ -23,6 +23,7 @@ o.autoread = true
 o.showmode = false
 o.laststatus = 3
 o.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
+o.updatetime = 250 -- CursorHold plus réactif (surlignage du mot sous le curseur)
 
 -- Plugins (gestionnaire natif vim.pack) -----------------------------------------
 local gh = function(repo)
@@ -39,6 +40,7 @@ vim.pack.add({
 	gh("folke/noice.nvim"),
 	gh("nvim-zh/colorful-winsep.nvim"),
 	gh("sphamba/smear-cursor.nvim"),
+	gh("folke/flash.nvim"),
 	{ src = gh("nvim-neo-tree/neo-tree.nvim"), version = "v3.x" },
 	{ src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
 	gh("mason-org/mason.nvim"),
@@ -118,6 +120,9 @@ vim.api.nvim_create_autocmd("ColorScheme", { callback = winsep_color })
 
 -- Traînée animée du curseur.
 require("smear_cursor").setup({ legacy_computing_symbols_support = false })
+
+-- Saut rapide : s puis les lettres ; / et ? affichent aussi des étiquettes de saut.
+require("flash").setup({ label = { uppercase = false }, modes = { search = { enabled = true } } })
 
 -- Arbre flottant : h replie (ou remonte au parent), l ouvre.
 require("neo-tree").setup({
@@ -236,6 +241,41 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 		changes.refresh(args.buf)
 	end,
 })
+-- Copie : la zone copiée clignote en orange.
+-- Changements de Claude : fond vert (ajout) ou bleu (modif), nets sur le fond sombre ; DiffChange du thème s'y confond.
+local function extra_hl()
+	vim.api.nvim_set_hl(0, "YankFlash", { bg = "#fab387", fg = "#1e1e2e" })
+	vim.api.nvim_set_hl(0, "SameWord", { underline = true, bg = "#45475a" })
+	vim.api.nvim_set_hl(0, "ClaudeAdd", { bg = "#404f4b" })
+	vim.api.nvim_set_hl(0, "ClaudeChange", { bg = "#394361" })
+	vim.api.nvim_set_hl(0, "ClaudeAddSign", { fg = "#a6e3a1" })
+	vim.api.nvim_set_hl(0, "ClaudeChangeSign", { fg = "#89b4fa" })
+	vim.api.nvim_set_hl(0, "ClaudeDeleteSign", { fg = "#f38ba8" })
+end
+extra_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = extra_hl })
+vim.api.nvim_create_autocmd("TextYankPost", {
+	callback = function()
+		vim.hl.on_yank({ higroup = "YankFlash", timeout = 150 })
+	end,
+})
+-- Les autres occurrences du mot sous le curseur, dans tout fichier (sans LSP).
+vim.api.nvim_create_autocmd({ "CursorHold", "CursorMoved", "BufLeave" }, {
+	callback = function(args)
+		local word = args.event == "CursorHold" and vim.bo.buftype == "" and vim.fn.expand("<cword>") or ""
+		if vim.w.same_word == word then
+			return
+		end
+		if vim.w.same_word_id then
+			pcall(vim.fn.matchdelete, vim.w.same_word_id)
+			vim.w.same_word_id = nil
+		end
+		vim.w.same_word = word
+		if word:match("^[%w_]+$") then
+			vim.w.same_word_id = vim.fn.matchadd("SameWord", [[\V\<]] .. word .. [[\>]], -1)
+		end
+	end,
+})
 vim.filetype.add({ pattern = { [".*[/\\]%.work[/\\]todo%.txt"] = "worktodo" } })
 
 -- Touches ---------------------------------------------------------------------
@@ -258,6 +298,10 @@ map("n", "<S-h>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Buffer précédent" 
 map("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Buffer suivant" })
 map("n", "<C-q>", close_buffer, { desc = "Fermer le buffer" })
 map({ "n", "i", "x" }, "<C-S-q>", "<cmd>confirm qall<cr>", { desc = "Quitter nvim" })
+map({ "n", "i", "x" }, "<C-s>", "<cmd>write<cr>", { desc = "Enregistrer" })
+map({ "n", "x", "o" }, "s", function()
+	require("flash").jump()
+end, { desc = "Saut rapide" })
 map("n", "<leader>f", function()
 	Snacks.picker.files()
 end, { desc = "Chercher un fichier" })

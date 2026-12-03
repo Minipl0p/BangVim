@@ -32,14 +32,14 @@ function M.refresh(buf)
 	for _, h in ipairs(vim.text.diff(ref, cur, { result_type = "indices" })) do
 		local old_count, start, count = h[2], h[3], h[4]
 		if count > 0 then
-			local hl = old_count == 0 and "DiffAdd" or "DiffChange"
+			local hl = old_count == 0 and "ClaudeAdd" or "ClaudeChange"
 			for l = start, start + count - 1 do
-				vim.api.nvim_buf_set_extmark(buf, ns, l - 1, 0, { line_hl_group = hl, sign_text = "▎", sign_hl_group = hl })
+				vim.api.nvim_buf_set_extmark(buf, ns, l - 1, 0, { line_hl_group = hl, sign_text = "▎", sign_hl_group = hl .. "Sign" })
 			end
 			table.insert(hunks[buf], start)
 		else -- lignes supprimées : une marque dans la marge
 			local l = math.min(math.max(start, 1), last)
-			vim.api.nvim_buf_set_extmark(buf, ns, l - 1, 0, { sign_text = "▁", sign_hl_group = "DiffDelete" })
+			vim.api.nvim_buf_set_extmark(buf, ns, l - 1, 0, { sign_text = "▁", sign_hl_group = "ClaudeDeleteSign" })
 			table.insert(hunks[buf], l)
 		end
 	end

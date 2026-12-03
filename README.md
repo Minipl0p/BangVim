@@ -38,7 +38,7 @@ Le script :
    | `~/.config/wezterm`          | `wezterm/`                   |
    | `~/.claude/keybindings.json` | `claude/keybindings.json`    |
 
-3. ajoute à `~/.claude/settings.json` les hooks de BangVim et `EDITOR=nvim`, sans toucher au reste (version d'origine dans `settings.json.bak`) ;
+3. ajoute à `~/.claude/settings.json` les hooks de BangVim et `EDITOR` (Ctrl+G ouvre nvim dans un panneau WezTerm sous Claude), sans toucher au reste (version d'origine dans `settings.json.bak`) ;
 4. branche zoxide sur le shell si ce n'est pas déjà fait.
 
 **Premier lancement de nvim** : les plugins s'installent, puis Mason installe les serveurs LSP et les formateurs. Relance nvim une fois pour que les parseurs Treesitter se compilent. Pour les suggestions IA : `:LspCopilotSignIn` (compte GitHub, offre gratuite).
@@ -47,14 +47,16 @@ Sous Linux, yazi, lazygit et WezTerm ne sont pas dans toutes les distributions :
 
 ## Disposition
 
-Un **espace de travail** par projet (Alt+W), nommé d'après son dossier et affiché à gauche de la barre. Un nouvel espace s'ouvre sur trois panneaux :
+Un **espace de travail** par projet (Alt+W), nommé d'après son dossier. Les espaces ouverts sont listés et numérotés à gauche de la barre, le courant en couleur ; Alt+1..9 passe de l'un à l'autre. Un nouvel espace s'ouvre sur trois panneaux :
 
-| yazi (étroit, navigation) | yazi (travail) | Claude |
-| ------------------------- | -------------- | ------ |
+| yazi (étroit, sans aperçu) | yazi (travail) | Claude |
+| -------------------------- | -------------- | ------ |
 
-Ouvrir un fichier depuis un yazi lance nvim à sa place ; quitter nvim ramène à yazi.
+Ouvrir un fichier depuis un yazi lance nvim à sa place ; quitter nvim ramène à yazi. La config yazi est dans [wezterm/yazi](wezterm/yazi) (WezTerm la désigne par `YAZI_CONFIG_HOME`).
 
-Les espaces sont sauvegardés automatiquement (toutes les 5 minutes et à chaque changement). Au lancement de WezTerm, un sélecteur propose de les restaurer : nvim, yazi et les sessions Claude (`claude --resume`) sont relancés.
+Fermer un panneau (Alt+Q) ou un espace (Alt+Shift+Q) ne demande rien, sauf si nvim y a des modifications non enregistrées : il propose de les enregistrer, puis on refait la touche. Fermer le dernier espace ferme WezTerm.
+
+Les espaces sont sauvegardés automatiquement (toutes les 5 minutes, à chaque changement et quand on les renomme avec Alt+E). Alt+W liste les espaces ouverts (●), puis les sauvegardés (○) : en choisir un le rouvre, avec nvim, yazi et les sessions Claude (`claude --resume`). Le détail : [docs/espaces-de-travail.md](docs/espaces-de-travail.md).
 
 ## Touches
 
@@ -62,12 +64,12 @@ La fiche complète s'affiche avec **Alt+A** : [wezterm/favoris.md](wezterm/favor
 
 | Couche      | Zone                                                        |
 | ----------- | ----------------------------------------------------------- |
-| WezTerm     | Alt + une touche, partout (Alt+Shift+Q seule exception)     |
+| WezTerm     | Alt + une touche, partout ; Alt+Shift+H/J/K/L/Q            |
 | nvim        | Espace (leader), Shift+H/L/Q/S, Ctrl+Q                      |
 | Claude Code | ses touches par défaut ; Alt+O, Alt+W, Alt+J désactivés     |
 | yazi        | ses touches par défaut                                      |
 
-Depuis yazi : `;` lance une commande, `:` lance une commande qui prend l'écran (`:pwsh` pour un shell, `exit` pour revenir).
+Depuis yazi : `;` ouvre un shell à la place de yazi (`exit` pour revenir), `:` lance une commande.
 
 ## Ce qui se fait tout seul
 
@@ -125,6 +127,7 @@ wezterm/
 claude/
   keybindings.json         touches de Claude Code
   hook.lua                 hook avant/après modification
+  editor.lua               Ctrl+G : nvim dans un panneau WezTerm
 install/
   windows.ps1, linux.sh    installation
   claude-settings.lua      fusion dans ~/.claude/settings.json
@@ -151,6 +154,7 @@ Pour son formateur : une ligne dans `formatters` de `nvim/lua/bangvim/shared.lua
 | noice.nvim           | ligne de commande et messages flottants                 |
 | colorful-winsep.nvim | bordure du split actif                                  |
 | smear-cursor.nvim    | traînée du curseur                                      |
+| flash.nvim           | saut rapide (s, et étiquettes pendant / et ?)           |
 | neo-tree.nvim        | arbre flottant (Espace e)                               |
 | nvim-treesitter      | coloration                                              |
 | mason.nvim           | installe serveurs LSP, formateurs, Copilot              |

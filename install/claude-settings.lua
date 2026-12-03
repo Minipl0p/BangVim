@@ -1,6 +1,6 @@
 -- Ajoute à ~/.claude/settings.json ce dont BangVim a besoin, sans toucher au reste :
 --   hooks avant/après modification (surlignage, formatage), hooks de resurrect
---   (reprise des sessions Claude par WezTerm), EDITOR=nvim (Ctrl+G).
+--   (reprise des sessions Claude par WezTerm), EDITOR (Ctrl+G : nvim dans un panneau WezTerm).
 -- Lancé par les scripts d'installation : nvim -l claude-settings.lua <dossier du dépôt>
 -- Idempotent ; la version d'origine est gardée dans settings.json.bak.
 local repo = vim.fs.normalize(assert(arg[1], "dossier du dépôt manquant"))
@@ -54,7 +54,8 @@ for event, w in pairs(wanted) do
 end
 
 settings.env = settings.env or {}
-settings.env.EDITOR = "nvim"
+-- shortcut: chemin sans guillemets, non testé avec un dépôt dont le chemin a des espaces.
+settings.env.EDITOR = "nvim -l " .. repo .. "/claude/editor.lua"
 
 vim.fn.mkdir(vim.fs.dirname(path), "p")
 vim.fn.writefile(vim.split(vim.json.encode(settings, { indent = "  " }), "\n"), path)
